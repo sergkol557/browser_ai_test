@@ -62,7 +62,7 @@ class App {
     this.chatHistory = [];
     
     // Initialize Web Worker using ES Modules to support Transformers.js
-    this.worker = new Worker('worker.js', { type: 'module' });
+    this.worker = new Worker('/js/worker.js', { type: 'module' });
     this.isReady = false;
     this.pendingBotMessageDiv = null;
     

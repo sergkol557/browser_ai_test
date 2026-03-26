@@ -3,12 +3,9 @@ FROM oven/bun:latest
 
 WORKDIR /app
 
-COPY index.html index.html
-COPY index.js index.js
-COPY main.js main.js
-COPY db.js db.js
-COPY worker.js worker.js
+COPY server.js server.js
+COPY public public
 
 EXPOSE 3000
 
-CMD ["bun", "run", "index.js"]
+CMD ["bun", "run", "server.js"]

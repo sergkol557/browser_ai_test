@@ -16,8 +16,11 @@ class ChatUI {
 
   bindEvents() {
     this.sendBtn.addEventListener('click', () => this.app.handleSend());
-    this.inputEl.addEventListener('keypress', e => {
-      if (e.key === 'Enter') this.app.handleSend();
+    this.inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.app.handleSend();
+      }
     });
     this.fileUpload.addEventListener('change', (e) => this.app.handleFileUpload(e));
     this.clearDbBtn.addEventListener('click', () => this.app.clearDB());

@@ -57,6 +57,15 @@
       <h3 style="margin: 0; color: #333;">System Rules</h3>
       <p style="margin: 0; font-size: 0.9em; color: #666;">Define how the AI should behave or what role it should take.</p>
       <textarea id="rules-textarea" rows="6" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-family: inherit; resize: vertical;" placeholder="You are a helpful AI assistant..."></textarea>
+      
+      <div style="margin-top: 5px;">
+        <label for="temperature-slider" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+          <span style="font-weight: bold; color: #333; font-size: 0.95em;">Creativity (Temperature): <span id="temp-display">0.3</span></span>
+        </label>
+        <p style="margin: 0; font-size: 0.8em; color: #666; margin-bottom: 8px;">Lower values (0.1) are focused and factual. Higher values (0.9+) are more creative and random.</p>
+        <input type="range" id="temperature-slider" min="0.1" max="1.5" step="0.1" value="0.3" style="width: 100%; cursor: pointer;">
+      </div>
+
       <div style="display: flex; justify-content: flex-end; gap: 10px;">
         <button id="rules-cancel-btn" style="padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; background: #e0e0e0; color: #333; font-weight: bold;">Cancel</button>
         <button id="rules-save-btn" style="padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; background: #007bff; color: white; font-weight: bold;">Save Rules</button>

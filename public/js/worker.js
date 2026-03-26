@@ -88,7 +88,7 @@ async function handleUpload(text, filename) {
   updateDbCount();
 }
 
-async function handleGenerate(chatHistory, queryText) {
+async function handleGenerate(chatHistory, queryText, temperature = 0.3) {
   try {
     const count = await db.getCount();
     let contextDocs = [];
@@ -114,7 +114,7 @@ async function handleGenerate(chatHistory, queryText) {
 
     const prompt = generator.tokenizer.apply_chat_template(historyCopy, { tokenize: false, add_generation_prompt: true });
     
-    const result = await generator(prompt, { max_new_tokens: 256, temperature: 0.3, do_sample: true, top_k: 50 });
+    const result = await generator(prompt, { max_new_tokens: 256, temperature, do_sample: true, top_k: 50 });
     const responseText = result[0].generated_text.replace(prompt, '').trim();
 
     send('response', { text: responseText, contextFound: contextDocs.length > 0, docs: contextDocs });
@@ -132,7 +132,7 @@ self.addEventListener('message', async (e) => {
     } else if (type === 'uploadText') {
       await handleUpload(payload.text, payload.filename);
     } else if (type === 'generate') {
-      await handleGenerate(payload.chatHistory, payload.queryText);
+      await handleGenerate(payload.chatHistory, payload.queryText, payload.temperature);
     } else if (type === 'clearDB') {
       await db.clear();
       await updateDbCount();

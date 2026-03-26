@@ -14,6 +14,8 @@ class ChatUI {
     this.rulesBtn = document.getElementById('rules-btn');
     this.rulesModal = document.getElementById('rules-modal');
     this.rulesTextarea = document.getElementById('rules-textarea');
+    this.temperatureSlider = document.getElementById('temperature-slider');
+    this.tempDisplay = document.getElementById('temp-display');
     this.rulesSaveBtn = document.getElementById('rules-save-btn');
     this.rulesCancelBtn = document.getElementById('rules-cancel-btn');
 
@@ -34,15 +36,21 @@ class ChatUI {
 
     this.rulesBtn.addEventListener('click', () => {
       this.rulesTextarea.value = this.app.systemPrompt || '';
+      this.temperatureSlider.value = this.app.temperature || 0.3;
+      this.tempDisplay.textContent = this.app.temperature || 0.3;
       this.rulesModal.style.display = 'flex';
+    });
+    this.temperatureSlider.addEventListener('input', (e) => {
+      this.tempDisplay.textContent = e.target.value;
     });
     this.rulesCancelBtn.addEventListener('click', () => {
       this.rulesModal.style.display = 'none';
     });
     this.rulesSaveBtn.addEventListener('click', () => {
       this.app.systemPrompt = this.rulesTextarea.value.trim();
+      this.app.temperature = parseFloat(this.temperatureSlider.value) || 0.3;
       this.rulesModal.style.display = 'none';
-      this.addMessage('System rules updated.', 'system');
+      this.addMessage('Settings updated.', 'system');
     });
   }
 
@@ -88,6 +96,7 @@ class App {
     this.ui = new ChatUI(this);
     this.chatHistory = [];
     this.systemPrompt = "You are a helpful and polite AI assistant.";
+    this.temperature = 0.3;
     
     // Initialize Web Worker using ES Modules to support Transformers.js
     this.worker = new Worker('/js/worker.js', { type: 'module' });
@@ -205,7 +214,7 @@ class App {
     // Offload the heavy search and generation to the Worker
     this.worker.postMessage({ 
       type: 'generate', 
-      payload: { chatHistory: fullHistory, queryText: text } 
+      payload: { chatHistory: fullHistory, queryText: text, temperature: this.temperature } 
     });
   }
 }

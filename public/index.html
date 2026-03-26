@@ -34,6 +34,7 @@
   <div id="header">
     <div id="header-title">Browser Local RAG</div>
     <div id="controls">
+      <button id="rules-btn" style="background-color: #6c757d;">⚙️ Rules</button>
       <input type="file" id="file-upload" accept=".txt" style="display: none;" />
       <button id="upload-btn">📄 upload .TXT Document</button>
       <button id="clear-db-btn">🗑️ Clear Cache</button>
@@ -48,6 +49,18 @@
     <div id="input-area">
       <input type="text" id="user-input" placeholder="Type your prompt..." disabled>
       <button id="send-button" disabled>Send</button>
+    </div>
+  </div>
+
+  <div id="rules-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000;">
+    <div style="background: white; padding: 20px; border-radius: 8px; width: 80%; max-width: 500px; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+      <h3 style="margin: 0; color: #333;">System Rules</h3>
+      <p style="margin: 0; font-size: 0.9em; color: #666;">Define how the AI should behave or what role it should take.</p>
+      <textarea id="rules-textarea" rows="6" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-family: inherit; resize: vertical;" placeholder="You are a helpful AI assistant..."></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="rules-cancel-btn" style="padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; background: #e0e0e0; color: #333; font-weight: bold;">Cancel</button>
+        <button id="rules-save-btn" style="padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; background: #007bff; color: white; font-weight: bold;">Save Rules</button>
+      </div>
     </div>
   </div>
 

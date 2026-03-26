@@ -10,6 +10,12 @@ class ChatUI {
     this.uploadBtn = document.getElementById('upload-btn');
     this.clearDbBtn = document.getElementById('clear-db-btn');
     this.ragStatusEl = document.getElementById('rag-status');
+    
+    this.rulesBtn = document.getElementById('rules-btn');
+    this.rulesModal = document.getElementById('rules-modal');
+    this.rulesTextarea = document.getElementById('rules-textarea');
+    this.rulesSaveBtn = document.getElementById('rules-save-btn');
+    this.rulesCancelBtn = document.getElementById('rules-cancel-btn');
 
     this.bindEvents();
   }
@@ -25,6 +31,19 @@ class ChatUI {
     this.fileUpload.addEventListener('change', (e) => this.app.handleFileUpload(e));
     this.clearDbBtn.addEventListener('click', () => this.app.clearDB());
     this.uploadBtn.addEventListener('click', () => this.fileUpload.click());
+
+    this.rulesBtn.addEventListener('click', () => {
+      this.rulesTextarea.value = this.app.systemPrompt || '';
+      this.rulesModal.style.display = 'flex';
+    });
+    this.rulesCancelBtn.addEventListener('click', () => {
+      this.rulesModal.style.display = 'none';
+    });
+    this.rulesSaveBtn.addEventListener('click', () => {
+      this.app.systemPrompt = this.rulesTextarea.value.trim();
+      this.rulesModal.style.display = 'none';
+      this.addMessage('System rules updated.', 'system');
+    });
   }
 
   setStatus(text) { this.statusEl.textContent = text; }
@@ -52,6 +71,11 @@ class ChatUI {
     this.scrollToBottom();
   }
 
+  updateMessageHTML(msgDiv, html) {
+    msgDiv.innerHTML = html;
+    this.scrollToBottom();
+  }
+
   scrollToBottom() { this.messagesEl.scrollTop = this.messagesEl.scrollHeight; }
   getInputValue() { return this.inputEl.value.trim(); }
   clearInput() { this.inputEl.value = ''; }
@@ -63,6 +87,7 @@ class App {
   constructor() {
     this.ui = new ChatUI(this);
     this.chatHistory = [];
+    this.systemPrompt = "You are a helpful and polite AI assistant.";
     
     // Initialize Web Worker using ES Modules to support Transformers.js
     this.worker = new Worker('/js/worker.js', { type: 'module' });
@@ -100,14 +125,26 @@ class App {
           break;
         case 'response':
           if (this.pendingBotMessageDiv) {
-            this.ui.updateMessage(this.pendingBotMessageDiv, payload.text);
+            let htmlContent = `<div>${payload.text.replace(/\n/g, '<br>')}</div>`;
+            
+            if (payload.contextFound && payload.docs) {
+              const snippets = payload.docs.map(d => `<li style="font-size: 0.85em; margin-bottom: 4px;">${d.text}</li>`).join('');
+              htmlContent += `
+                <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ccc;">
+                  <details>
+                    <summary style="cursor: pointer; font-size: 0.8em; color: #666; font-weight: bold;">🔍 View Retrieved Context (${payload.docs.length} snippets)</summary>
+                    <ul style="background: rgba(0,0,0,0.05); padding: 10px 20px; border-radius: 6px; margin-top: 8px; color: #555;">
+                      ${snippets}
+                    </ul>
+                  </details>
+                </div>
+              `;
+            }
+
+            this.ui.updateMessageHTML(this.pendingBotMessageDiv, htmlContent);
             this.chatHistory.push({ role: 'assistant', content: payload.text });
             this.ui.enableInput();
             this.pendingBotMessageDiv = null;
-            
-            if (payload.contextFound) {
-              console.log("Response generated using RAG Database context.");
-            }
           }
           break;
       }
@@ -159,10 +196,16 @@ class App {
 
     this.pendingBotMessageDiv = this.ui.addMessage('🔍 Generating response...', 'bot');
 
+    const fullHistory = [];
+    if (this.systemPrompt) {
+      fullHistory.push({ role: 'system', content: this.systemPrompt });
+    }
+    fullHistory.push(...this.chatHistory);
+
     // Offload the heavy search and generation to the Worker
     this.worker.postMessage({ 
       type: 'generate', 
-      payload: { chatHistory: this.chatHistory, queryText: text } 
+      payload: { chatHistory: fullHistory, queryText: text } 
     });
   }
 }

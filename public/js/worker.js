@@ -108,16 +108,16 @@ async function handleGenerate(chatHistory, queryText) {
       const contextStr = contextDocs.map((c, i) => `[Context ${i+1}]: ${c.text}`).join('\n');
       historyCopy.push({ 
         role: 'user', 
-        content: `Based on the following context, please answer the question.\n\nContext:\n${contextStr}\n\nQuestion: ${lastMsg.content}` 
+        content: `Context information:\n${contextStr}\n\nQuestion: ${lastMsg.content}\n\nInstruction: Answer the question using only the provided context. Do not repeat the context itself in your answer.` 
       });
     }
 
     const prompt = generator.tokenizer.apply_chat_template(historyCopy, { tokenize: false, add_generation_prompt: true });
     
-    const result = await generator(prompt, { max_new_tokens: 256, temperature: 0.7, do_sample: true, top_k: 50 });
+    const result = await generator(prompt, { max_new_tokens: 256, temperature: 0.3, do_sample: true, top_k: 50 });
     const responseText = result[0].generated_text.replace(prompt, '').trim();
 
-    send('response', { text: responseText, contextFound: contextDocs.length > 0 });
+    send('response', { text: responseText, contextFound: contextDocs.length > 0, docs: contextDocs });
   } catch (error) {
     send('error', { message: error.message });
   }

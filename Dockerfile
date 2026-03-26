@@ -7,6 +7,7 @@ COPY index.html index.html
 COPY index.js index.js
 COPY main.js main.js
 COPY db.js db.js
+COPY worker.js worker.js
 
 EXPOSE 3000
 

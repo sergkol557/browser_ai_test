@@ -16,6 +16,13 @@ const server = Bun.serve({
         },
       });
     }
+    if (url.pathname === "/worker.js") {
+      return new Response(Bun.file("worker.js"), {
+        headers: {
+          "Content-Type": "application/javascript",
+        },
+      });
+    }
     if (url.pathname === "/db.js") {
       return new Response(Bun.file("db.js"), {
         headers: {

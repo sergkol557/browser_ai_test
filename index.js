@@ -16,6 +16,13 @@ const server = Bun.serve({
         },
       });
     }
+    if (url.pathname === "/db.js") {
+      return new Response(Bun.file("db.js"), {
+        headers: {
+          "Content-Type": "application/javascript",
+        },
+      });
+    }
     return new Response("Not Found", { status: 404 });
   },
 });

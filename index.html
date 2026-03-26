@@ -3,28 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Browser LLM Chat</title>
+  <title>Browser RAG Chat</title>
   <style>
     body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background-color: #f4f4f9; }
+    
+    #header { display: flex; justify-content: space-between; align-items: center; width: 80%; max-width: 600px; margin-bottom: 10px; }
+    #header-title { font-weight: bold; font-size: 1.2em; }
+    
+    #controls { display: flex; gap: 10px; align-items: center; }
+    #controls button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; color: white; background-color: #007bff; font-size: 0.9em; transition: 0.2s; }
+    #controls button:hover { opacity: 0.9; }
+    #controls #clear-db-btn { background-color: #dc3545; }
+    #rag-status { font-size: 0.85em; color: #555; font-weight: 500;}
+
     #chat-container { width: 80%; max-width: 600px; height: 70vh; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
     #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-    .message { padding: 10px 15px; border-radius: 20px; max-width: 80%; }
-    .message.user { align-self: flex-end; background-color: #007bff; color: white; }
-    .message.bot { align-self: flex-start; background-color: #e9ecef; color: black; }
+    .message { padding: 10px 15px; border-radius: 20px; max-width: 80%; line-height: 1.4; word-wrap: break-word; }
+    .message.user { align-self: flex-end; background-color: #007bff; color: white; border-bottom-right-radius: 5px; }
+    .message.bot { align-self: flex-start; background-color: #e9ecef; color: black; border-bottom-left-radius: 5px; }
     .message.system { align-self: center; font-style: italic; color: gray; font-size: 0.9em; }
+    
     #input-area { display: flex; padding: 15px; background: #fff; border-top: 1px solid #ddd; }
-    #input-area input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
-    #input-area button { margin-left: 10px; padding: 10px 20px; border: none; background: #007bff; color: white; border-radius: 20px; cursor: pointer; }
+    #input-area input { flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 20px; outline: none; font-size: 1em; }
+    #input-area button { margin-left: 10px; padding: 10px 20px; border: none; background: #007bff; color: white; border-radius: 20px; cursor: pointer; font-weight: bold; }
     #input-area button:disabled { background: #ccc; cursor: not-allowed; }
   </style>
 </head>
 <body>
+  
+  <div id="header">
+    <div id="header-title">Browser Local RAG</div>
+    <div id="controls">
+      <input type="file" id="file-upload" accept=".txt" style="display: none;" />
+      <button id="upload-btn">📄 upload .TXT Document</button>
+      <button id="clear-db-btn">🗑️ Clear Cache</button>
+      <span id="rag-status">Indexed vectors: 0</span>
+    </div>
+  </div>
+
   <div id="chat-container">
     <div id="messages">
-      <div class="message system" id="status">Loading transformers.js...</div>
+      <div class="message system" id="status">Waking up RAG models...</div>
     </div>
     <div id="input-area">
-      <input type="text" id="user-input" placeholder="Type a message..." disabled>
+      <input type="text" id="user-input" placeholder="Type your prompt..." disabled>
       <button id="send-button" disabled>Send</button>
     </div>
   </div>
